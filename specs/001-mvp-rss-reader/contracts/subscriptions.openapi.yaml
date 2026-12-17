@@ -1,0 +1,58 @@
+openapi: 3.0.3
+info:
+  title: RSS Feed Reader Subscription API
+  version: 1.0.0
+  description: MVP API for session-lifetime subscription management.
+servers:
+  - url: http://localhost:5151/api
+paths:
+  /subscriptions:
+    get:
+      summary: List subscriptions
+      operationId: getSubscriptions
+      responses:
+        "200":
+          description: All subscriptions in the active backend session.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Subscription"
+    post:
+      summary: Add a subscription
+      operationId: addSubscription
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddSubscriptionRequest"
+      responses:
+        "201":
+          description: Subscription added.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subscription"
+        "400":
+          description: The supplied URL text is empty or whitespace-only.
+components:
+  schemas:
+    AddSubscriptionRequest:
+      type: object
+      required:
+        - url
+      properties:
+        url:
+          type: string
+          minLength: 1
+          description: Entered subscription text. The MVP does not validate or fetch this value.
+    Subscription:
+      type: object
+      required:
+        - url
+      properties:
+        url:
+          type: string
+          description: Entered subscription text with surrounding whitespace removed.
